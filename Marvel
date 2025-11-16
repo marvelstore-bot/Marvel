@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free File Uploader</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .box {
+      background: #fff;
+      padding: 30px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      border-radius: 15px;
+    }
+    input[type="file"] {
+      margin: 20px 0;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #007bff;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #005fcc;
+    }
+    #linkBox {
+      margin-top: 20px;
+      word-wrap: break-word;
+      display: none;
+      background: #e9e9e9;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Upload Your File</h2>
+    <input type="file" id="fileInput" />
+    <button onclick="uploadFile()">Upload</button>
+    <div id="linkBox"></div>
+  </div>
+
+<script>
+function uploadFile() {
+  const file = document.getElementById('fileInput').files[0];
+  if (!file) return alert('Please select a file first!');
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  fetch('https://file.io/?expires=1w', {
+    method: 'POST',
+    body: formData,
+  })
+    .then(res => res.json())
+    .then(data => {
+      const box = document.getElementById('linkBox');
+      if (data.success) {
+        box.style.display = 'block';
+        box.innerHTML = `<strong>Link:</strong><br>${data.link}`;
+      } else {
+        alert('Upload failed');
+      }
+    })
+    .catch(() => alert('Error during upload.'));
+}
+</script>
+</body>
+</html>
